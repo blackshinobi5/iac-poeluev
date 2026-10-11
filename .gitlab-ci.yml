@@ -9,6 +9,11 @@ stages:
 shellcheck:
   stage: proverka
   image: koalaman/shellcheck-alpine:stable
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push"
+      changes:
+        - "**/*.sh"
+        - .gitlab-ci.yml
   script:
     - echo "Вариант 05, слово vmlab"
     - shellcheck --version
@@ -52,3 +57,10 @@ stend-p2:
     - export PATH=/usr/local/bin:$PATH
     - echo "Уборка стенда, префикс $PREFIX"
     - bash work-02/destroy.sh
+
+yamllint:
+  stage: proverka
+  image: alpine:3.20
+  script:
+    - apk add --no-cache yamllint >/dev/null
+    - yamllint -d relaxed work-02/cloud-init.tpl.yaml
