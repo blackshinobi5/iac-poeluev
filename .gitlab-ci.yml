@@ -4,6 +4,7 @@ default:
 
 stages:
   - proverka
+  - stend
 
 shellcheck:
   stage: proverka
@@ -32,3 +33,21 @@ proverka-dostupa:
   script:
     - echo "Проверяю доступ, вариант 05, слово vmlab"
     - yc vpc network list
+
+stend-p2:
+  extends: .yc
+  stage: stend
+  when: manual
+  variables:
+    PREFIX: poeluev-05
+    GREETING: vmlab
+  script:
+    - echo "Стенд второй работы из пайплайна, вариант 05, префикс $PREFIX, слово $GREETING"
+    - mkdir -p ~/.ssh
+    - ssh-keygen -t ed25519 -N "" -f ~/.ssh/id_ed25519 -q
+    - bash work-02/create.sh
+    - bash work-02/check-lb.sh
+  after_script:
+    - export PATH=/usr/local/bin:$PATH
+    - echo "Уборка стенда, префикс $PREFIX"
+    - bash work-02/destroy.sh
