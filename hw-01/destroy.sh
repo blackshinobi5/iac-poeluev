@@ -10,6 +10,9 @@ while [ $# -gt 0 ]; do
 done
 
 del_all() { # $1 — группа команд yc, например "compute instance"
+# $1 — тип ресурса из нескольких слов (например, compute instance): раскрытие по словам задумано,
+# в кавычках yc получит одно "слово" и не найдёт команду.
+# shellcheck disable=SC2086
   yc $1 list --format json \
     | jq -r --arg p "$PREFIX-" '.[] | select(.name | startswith($p)) | .name' \
     | while read -r name; do

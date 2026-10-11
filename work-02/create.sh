@@ -24,6 +24,9 @@ yc vpc subnet create --name "$PREFIX-subnet-b" --network-name "$PREFIX-net" \
 echo "==> файл настройки из шаблона"
 SSH_KEY=$(cat ~/.ssh/id_ed25519.pub)
 export APP_PORT GREETING SSH_KEY
+# envsubst принимает имена переменных буквально: раскрой мы их заранее,
+# подставлять было бы нечего, поэтому одинарные кавычки здесь верны.
+# shellcheck disable=SC2016
 envsubst '${APP_PORT} ${GREETING} ${SSH_KEY}' \
   < work-02/cloud-init.tpl.yaml > work-02/cloud-init.yaml
 
@@ -38,7 +41,7 @@ for i in $(seq 1 "$VM_COUNT"); do
   idx=$(( (i - 1) % 2 ))
   ATTACH=()
   if [ "$i" -eq 1 ]; then
-    ATTACH=(--attach-disk disk-name="$PREFIX-data",device-name=data)
+    ATTACH=(--attach-disk "disk-name=$PREFIX-data,device-name=data")
   fi
   yc compute instance create \
     --name "$PREFIX-app-$i" \
@@ -61,6 +64,9 @@ for i in $(seq 1 "$VM_COUNT"); do
     | jq -r '.network_interfaces[0].primary_v4_address.address')
   TARGETS="$TARGETS --target subnet-name=${SUBNETS[$idx]},address=$IP"
 done
+# $TARGETS собран из нескольких аргументов (--target ...), раскрытие по словам задумано;
+# значения внутри без пробелов, в кавычках получился бы один аргумент.
+# shellcheck disable=SC2086
 yc load-balancer target-group create --name "$PREFIX-tg" $TARGETS
 
 echo "==> балансировщик"

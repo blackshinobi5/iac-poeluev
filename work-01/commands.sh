@@ -10,8 +10,10 @@ export DISK_SIZE=20
 # Сервисный аккаунт
 yc iam service-account create --name "$PREFIX-sa"
 
-export FOLDER_ID=$(yc config get folder-id)
-export SA_ID=$(yc iam service-account get --name "$PREFIX-sa" --format json | jq -r .id)
+FOLDER_ID=$(yc config get folder-id)
+export FOLDER_ID
+SA_ID=$(yc iam service-account get --name "$PREFIX-sa" --format json | jq -r .id)
+export SA_ID
 
 yc resource-manager folder add-access-binding "$FOLDER_ID" \
   --role editor \

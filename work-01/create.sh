@@ -28,7 +28,7 @@ for i in 1 2; do
     --cores=2 --core-fraction=20 --memory=2 \
     --preemptible \
     --create-boot-disk image-folder-id=standard-images,image-family="$IMAGE_FAMILY",type=network-hdd,size="$DISK_SIZE" \
-    --network-interface subnet-name="$PREFIX-subnet2",nat-ip-version=ipv4,security-group-ids="$SG_ID" \
+    --network-interface "subnet-name=$PREFIX-subnet2,nat-ip-version=ipv4,security-group-ids=$SG_ID" \
     --hostname "$PREFIX-app-$i" \
     --ssh-key ~/.ssh/id_ed25519.pub \
     --labels created-by=script
@@ -38,6 +38,9 @@ for i in 1 2; do
   IP=$(yc compute instance get "$PREFIX-app-$i" --format json \
     | jq -r '.network_interfaces[0].primary_v4_address.one_to_one_nat.address')
 
+# Блок не в кавычках намеренно: $PORT и $i подставляются на этой машине, а экранированный
+# $(hostname) раскрывается уже на сервере. С EOF в кавычках на сервере не было бы ни порта, ни номера.
+# shellcheck disable=SC2087
   ssh -o StrictHostKeyChecking=accept-new yc-user@"$IP" bash -s <<EOF
     sudo apt update && sudo apt install -y nginx
     sudo sed -i "s/listen 80 default_server;/listen $PORT default_server;/" /etc/nginx/sites-enabled/default
