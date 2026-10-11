@@ -9,6 +9,11 @@ stages:
 shellcheck:
   stage: proverka
   image: koalaman/shellcheck-alpine:stable
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push"
+      changes:
+        - "**/*.sh"
+        - .gitlab-ci.yml
   script:
     - echo "Вариант 05, слово vmlab"
     - shellcheck --version
