@@ -34,6 +34,7 @@ proverka-dostupa:
     - echo "Проверяю доступ, вариант 05, слово vmlab"
     - yc vpc network list
 
+# Не запускалась: с 8 октября в Yandex Cloud недоступно создание машин.
 stend-p2:
   extends: .yc
   stage: stend
