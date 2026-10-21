@@ -14,15 +14,16 @@ data "yandex_compute_image" "base" {
 }
 
 resource "yandex_compute_instance" "app" {
-  name        = "poeluev-05-tf-app"
-  hostname    = "poeluev-05-tf-app"
-  zone        = "ru-central1-d"
-  platform_id = "standard-v3"
+  name                      = "poeluev-05-tf-app"
+  hostname                  = "poeluev-05-tf-app"
+  zone                      = "ru-central1-d"
+  platform_id               = "standard-v3"
+  allow_stopping_for_update = true
 
   resources {
     cores         = 2
     core_fraction = 20
-    memory        = 2
+    memory        = 4
   }
 
   scheduling_policy {
@@ -35,6 +36,10 @@ resource "yandex_compute_instance" "app" {
       size     = 20
       type     = "network-hdd"
     }
+  }
+
+  secondary_disk {
+    disk_id = yandex_compute_disk.data.id
   }
 
   network_interface {
@@ -57,4 +62,11 @@ resource "yandex_compute_instance" "app" {
 output "app_ip" {
   description = "публичный адрес машины"
   value       = yandex_compute_instance.app.network_interface.0.nat_ip_address
+}
+
+resource "yandex_compute_disk" "data" {
+  name = "poeluev-05-tf-data"
+  zone = "ru-central1-d"
+  size = 10
+  type = "network-ssd"
 }
