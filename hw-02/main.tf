@@ -22,7 +22,7 @@ data "yandex_compute_image" "os" {
 
 resource "yandex_compute_instance" "web" {
   # число машин меняется только здесь; зона и подсеть выбираются по чётности номера
-  count = 2
+  count = 3
 
   name                      = "poeluev-05-hw2-web-${count.index + 1}"
   hostname                  = "poeluev-05-hw2-web-${count.index + 1}"
