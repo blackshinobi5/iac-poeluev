@@ -1,5 +1,5 @@
 resource "yandex_vpc_network" "net" {
-      name = "poeluev-05-hw2-net"
+  name = "poeluev-05-hw2-net"
 }
 
 resource "yandex_vpc_subnet" "a" {
