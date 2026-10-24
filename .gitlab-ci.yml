@@ -64,3 +64,35 @@ yamllint:
   script:
     - apk add --no-cache yamllint >/dev/null
     - yamllint -d relaxed work-02/cloud-init.tpl.yaml
+
+.terraform:
+  image:
+    name: hashicorp/terraform:1.15.8
+    entrypoint: [""]
+  before_script:
+    - |
+      cat > /tmp/terraformrc <<'EOF'
+      provider_installation {
+        network_mirror {
+          url     = "https://terraform-mirror.yandexcloud.net/"
+          include = ["registry.terraform.io/*/*"]
+        }
+        direct {
+          exclude = ["registry.terraform.io/*/*"]
+        }
+      }
+      EOF
+    - export TF_CLI_CONFIG_FILE=/tmp/terraformrc
+
+terraform-fmt:
+  extends: .terraform
+  stage: proverka
+  script:
+    - terraform -chdir=hw-02 fmt -check -diff -recursive
+
+terraform-validate:
+  extends: .terraform
+  stage: proverka
+  script:
+    - terraform -chdir=hw-02 init -backend=false
+    - terraform -chdir=hw-02 validate
