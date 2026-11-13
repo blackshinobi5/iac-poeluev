@@ -5,6 +5,8 @@ default:
 stages:
   - proverka
   - stend
+  - plan
+  - apply
 
 shellcheck:
   stage: proverka
@@ -96,3 +98,47 @@ terraform-validate:
   script:
     - terraform -chdir=hw-02 init -backend=false
     - terraform -chdir=hw-02 validate
+
+.tf-state:
+  image:
+    name: hashicorp/terraform:1.15.8
+    entrypoint: [""]          # иначе GitLab выполнит «terraform cd work-06»
+  before_script:
+    - cd work-06
+    # ключ сервисного аккаунта из третьей работы
+    - export YC_SERVICE_ACCOUNT_KEY_FILE="$YC_KEY_LAB"
+    # ~/.terraformrc в контейнере нет: зеркало провайдеров настраивается здесь
+    - |
+      cat > /tmp/terraformrc <<'EOF'
+      provider_installation {
+        network_mirror {
+          url     = "https://terraform-mirror.yandexcloud.net/"
+          include = ["registry.terraform.io/*/*"]
+        }
+        direct {
+          exclude = ["registry.terraform.io/*/*"]
+        }
+      }
+      EOF
+    - export TF_CLI_CONFIG_FILE=/tmp/terraformrc
+    - terraform init -input=false
+
+plan:
+  extends: .tf-state
+  stage: plan
+  script:
+    - terraform plan -input=false -out=plan.tfplan
+    - terraform show -no-color plan.tfplan
+  artifacts:
+    paths:
+      - work-06/plan.tfplan
+    expire_in: 1 day
+
+apply:
+  extends: .tf-state
+  stage: apply
+  when: manual
+  allow_failure: false
+  resource_group: poeluev-05-stend
+  script:
+    - terraform apply -input=false plan.tfplan
