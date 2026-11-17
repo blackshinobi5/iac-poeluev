@@ -1,0 +1,12 @@
+prefix         = "poeluev-05"
+env            = "lab"
+zone           = "ru-central1-d"
+subnet_cidr    = "10.15.2.0/24"
+app_port       = 8015
+disk_size      = 10
+disk_type      = "network-hdd"
+vm_count       = 2
+image_family   = "debian-12"
+greeting       = "vmlab"
+open_ports     = [8015, 22]
+ssh_public_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKFsOC8tiiz2B4Wuy90hq6l8I1jPMKEifOTKznrckgms acer@LAPTOP-PS0484HJ"
