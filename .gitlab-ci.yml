@@ -99,17 +99,15 @@ terraform-validate:
     - terraform -chdir=hw-02 init -backend=false
     - terraform -chdir=hw-02 validate
 
-.tf-state:
+.tf-env:
   image:
     name: hashicorp/terraform:1.15.8
-    entrypoint: [""]          # иначе GitLab выполнит «terraform cd work-06»
+    entrypoint: [""]
   before_script:
-    - cd work-06
-    # ключ сервисного аккаунта из третьей работы
+    - cd hw-03
     - export YC_SERVICE_ACCOUNT_KEY_FILE="$YC_KEY_LAB"
-    # ~/.terraformrc в контейнере нет: зеркало провайдеров настраивается здесь
     - |
-      cat > /tmp/terraformrc <<'EOF'
+      cat > /tmp/terraformrc <<'EOT'
       provider_installation {
         network_mirror {
           url     = "https://terraform-mirror.yandexcloud.net/"
@@ -119,26 +117,56 @@ terraform-validate:
           exclude = ["registry.terraform.io/*/*"]
         }
       }
-      EOF
+      EOT
     - export TF_CLI_CONFIG_FILE=/tmp/terraformrc
-    - terraform init -input=false
+    - terraform init -input=false -reconfigure -backend-config="env/${ENV}.backend"
 
-plan:
-  extends: .tf-state
+plan:sandbox:
+  extends: .tf-env
   stage: plan
+  variables:
+    ENV: sandbox
   script:
-    - terraform plan -input=false -out=plan.tfplan
+    - terraform plan -input=false -var-file="env/${ENV}.tfvars" -out=plan.tfplan
     - terraform show -no-color plan.tfplan
   artifacts:
     paths:
-      - work-06/plan.tfplan
+      - hw-03/plan.tfplan
     expire_in: 1 day
 
-apply:
-  extends: .tf-state
+plan:lab:
+  extends: .tf-env
+  stage: plan
+  variables:
+    ENV: lab
+  script:
+    - terraform plan -input=false -var-file="env/${ENV}.tfvars" -out=plan.tfplan
+    - terraform show -no-color plan.tfplan
+  artifacts:
+    paths:
+      - hw-03/plan.tfplan
+    expire_in: 1 day
+
+apply:sandbox:
+  extends: .tf-env
   stage: apply
+  variables:
+    ENV: sandbox
+  resource_group: poeluev-05-sandbox
   when: manual
   allow_failure: false
-  resource_group: poeluev-05-stend
+  needs: ["plan:sandbox"]
+  script:
+    - terraform apply -input=false plan.tfplan
+
+apply:lab:
+  extends: .tf-env
+  stage: apply
+  variables:
+    ENV: lab
+  resource_group: poeluev-05-lab
+  when: manual
+  allow_failure: false
+  needs: ["plan:lab"]
   script:
     - terraform apply -input=false plan.tfplan
