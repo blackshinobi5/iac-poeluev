@@ -1,0 +1,11 @@
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Fri, 20 Nov 2026 21:07:43 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 307
+Last-Modified: Fri, 20 Nov 2026 21:07:36 GMT
+Connection: keep-alive
+ETag: "6b00b698-133"
+X-Iac-Config: managed-v1
+Accept-Ranges: bytes
+

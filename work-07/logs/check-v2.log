@@ -1,0 +1,59 @@
+
+PLAY [Настроить веб-серверы] ***************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [web-1]
+ok: [web-2]
+
+TASK [Установить nginx] ********************************************************
+ok: [web-1]
+ok: [web-2]
+
+TASK [Подготовить каталог страницы] ********************************************
+ok: [web-1]
+ok: [web-2]
+
+TASK [Сформировать страницу] ***************************************************
+ok: [web-1]
+ok: [web-2]
+
+TASK [Настроить nginx] *********************************************************
+--- before: /etc/nginx/nginx.conf
++++ after: /home/acer/.ansible/tmp/ansible-local-70667p0_txjki/tmps_y0prwo/nginx.conf.j2
+@@ -15,7 +15,7 @@
+         root /var/www/html;
+         index index.html;
+         charset utf-8;
+-        add_header X-Iac-Config "managed-v1" always;
++        add_header X-Iac-Config "managed-v2" always;
+         location / {
+             try_files $uri $uri/ =404;
+         }
+
+changed: [web-1]
+--- before: /etc/nginx/nginx.conf
++++ after: /home/acer/.ansible/tmp/ansible-local-70667p0_txjki/tmphsevnz6u/nginx.conf.j2
+@@ -15,7 +15,7 @@
+         root /var/www/html;
+         index index.html;
+         charset utf-8;
+-        add_header X-Iac-Config "managed-v1" always;
++        add_header X-Iac-Config "managed-v2" always;
+         location / {
+             try_files $uri $uri/ =404;
+         }
+
+changed: [web-2]
+
+TASK [Запустить nginx и включить автозапуск] ***********************************
+ok: [web-1]
+ok: [web-2]
+
+RUNNING HANDLER [Перезагрузить nginx] ******************************************
+changed: [web-1]
+changed: [web-2]
+
+PLAY RECAP *********************************************************************
+web-1                      : ok=7    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web-2                      : ok=7    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
