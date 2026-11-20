@@ -1,0 +1,301 @@
+[0m[1mdata.yandex_compute_image.ubuntu: Reading...[0m[0m
+[0m[1mdata.yandex_vpc_network.existing: Reading...[0m[0m
+[0m[1mdata.yandex_compute_image.ubuntu: Read complete after 1s [id=fd8n5u4gl0a4o1fajdgv][0m
+[0m[1mdata.yandex_vpc_network.existing: Read complete after 1s [id=enpgavb3q84m3grjvmhi][0m
+[0m[1myandex_vpc_subnet.subnet: Refreshing state... [id=fl8aee0ieic37gmgeg3t][0m
+[0m[1myandex_vpc_security_group.web: Refreshing state... [id=enpu3h7aahn7r9t5iqvr][0m
+[0m[1myandex_compute_instance.web["web-2"]: Refreshing state... [id=fv4gdgqqgq9vt9eejh59][0m
+[0m[1myandex_compute_instance.web["web-1"]: Refreshing state... [id=fv41uksntked348q3kfp][0m
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  [31m-[0m destroy[0m
+
+Terraform will perform the following actions:
+
+[1m  # yandex_compute_instance.web["web-1"][0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "yandex_compute_instance" "web" {
+      [31m-[0m[0m created_at                = "2026-11-20T18:53:30Z" [90m-> null[0m[0m
+      [31m-[0m[0m folder_id                 = "b1g54hpv9n4ff14vml9e" [90m-> null[0m[0m
+      [31m-[0m[0m fqdn                      = "poeluev-05-web-1.ru-central1.internal" [90m-> null[0m[0m
+      [31m-[0m[0m hardware_generation       = [
+          [31m-[0m[0m {
+              [31m-[0m[0m generation2_features = []
+              [31m-[0m[0m legacy_features      = [
+                  [31m-[0m[0m {
+                      [31m-[0m[0m pci_topology = "PCI_TOPOLOGY_V2"
+                    },
+                ]
+            },
+        ] [90m-> null[0m[0m
+      [31m-[0m[0m hostname                  = "poeluev-05-web-1" [90m-> null[0m[0m
+      [31m-[0m[0m id                        = "fv41uksntked348q3kfp" [90m-> null[0m[0m
+      [31m-[0m[0m labels                    = {} [90m-> null[0m[0m
+      [31m-[0m[0m metadata                  = {
+          [31m-[0m[0m "user-data" = <<-EOT
+                #cloud-config
+                users:
+                  - name: student
+                    groups: sudo
+                    shell: /bin/bash
+                    sudo: ALL=(ALL) NOPASSWD:ALL
+                    lock_passwd: true
+                    ssh_authorized_keys:
+                      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKFsOC8tiiz2B4Wuy90hq6l8I1jPMKEifOTKznrckgms acer@LAPTOP-PS0484HJ
+            EOT
+        } [90m-> null[0m[0m
+      [31m-[0m[0m name                      = "poeluev-05-work-07-web-1" [90m-> null[0m[0m
+      [31m-[0m[0m network_acceleration_type = "standard" [90m-> null[0m[0m
+      [31m-[0m[0m platform_id               = "standard-v3" [90m-> null[0m[0m
+      [31m-[0m[0m status                    = "running" [90m-> null[0m[0m
+      [31m-[0m[0m zone                      = "ru-central1-d" [90m-> null[0m[0m
+        [90m# (5 unchanged attributes hidden)[0m[0m
+
+      [31m-[0m[0m boot_disk {
+          [31m-[0m[0m auto_delete = true [90m-> null[0m[0m
+          [31m-[0m[0m device_name = "fv48bd8lsaplha13d4rd" [90m-> null[0m[0m
+          [31m-[0m[0m disk_id     = "fv48bd8lsaplha13d4rd" [90m-> null[0m[0m
+          [31m-[0m[0m mode        = "READ_WRITE" [90m-> null[0m[0m
+
+          [31m-[0m[0m initialize_params {
+              [31m-[0m[0m block_size  = 4096 [90m-> null[0m[0m
+              [31m-[0m[0m image_id    = "fd8n5u4gl0a4o1fajdgv" [90m-> null[0m[0m
+                name        = [90mnull[0m[0m
+              [31m-[0m[0m size        = 10 [90m-> null[0m[0m
+              [31m-[0m[0m type        = "network-hdd" [90m-> null[0m[0m
+                [90m# (3 unchanged attributes hidden)[0m[0m
+            }
+        }
+
+      [31m-[0m[0m metadata_options {
+          [31m-[0m[0m aws_v1_http_endpoint = 1 [90m-> null[0m[0m
+          [31m-[0m[0m aws_v1_http_token    = 2 [90m-> null[0m[0m
+          [31m-[0m[0m aws_v2_http_endpoint = 1 [90m-> null[0m[0m
+          [31m-[0m[0m aws_v2_http_token    = 1 [90m-> null[0m[0m
+          [31m-[0m[0m gce_http_endpoint    = 1 [90m-> null[0m[0m
+          [31m-[0m[0m gce_http_token       = 1 [90m-> null[0m[0m
+        }
+
+      [31m-[0m[0m network_interface {
+          [31m-[0m[0m index              = 0 [90m-> null[0m[0m
+          [31m-[0m[0m ip_address         = "10.15.1.28" [90m-> null[0m[0m
+          [31m-[0m[0m ipv4               = true [90m-> null[0m[0m
+          [31m-[0m[0m ipv6               = false [90m-> null[0m[0m
+          [31m-[0m[0m mac_address        = "d0:0d:1f:53:97:ed" [90m-> null[0m[0m
+          [31m-[0m[0m nat                = true [90m-> null[0m[0m
+          [31m-[0m[0m nat_ip_address     = "153.51.173.136" [90m-> null[0m[0m
+          [31m-[0m[0m nat_ip_version     = "IPV4" [90m-> null[0m[0m
+          [31m-[0m[0m security_group_ids = [
+              [31m-[0m[0m "enpu3h7aahn7r9t5iqvr",
+            ] [90m-> null[0m[0m
+          [31m-[0m[0m subnet_id          = "fl8aee0ieic37gmgeg3t" [90m-> null[0m[0m
+            [90m# (1 unchanged attribute hidden)[0m[0m
+        }
+
+      [31m-[0m[0m placement_policy {
+          [31m-[0m[0m host_affinity_rules       = [] [90m-> null[0m[0m
+          [31m-[0m[0m placement_group_partition = 0 [90m-> null[0m[0m
+            [90m# (1 unchanged attribute hidden)[0m[0m
+        }
+
+      [31m-[0m[0m resources {
+          [31m-[0m[0m core_fraction = 20 [90m-> null[0m[0m
+          [31m-[0m[0m cores         = 2 [90m-> null[0m[0m
+          [31m-[0m[0m gpus          = 0 [90m-> null[0m[0m
+          [31m-[0m[0m memory        = 2 [90m-> null[0m[0m
+        }
+
+      [31m-[0m[0m scheduling_policy {
+          [31m-[0m[0m preemptible = true [90m-> null[0m[0m
+        }
+    }
+
+[1m  # yandex_compute_instance.web["web-2"][0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "yandex_compute_instance" "web" {
+      [31m-[0m[0m created_at                = "2026-11-20T18:53:30Z" [90m-> null[0m[0m
+      [31m-[0m[0m folder_id                 = "b1g54hpv9n4ff14vml9e" [90m-> null[0m[0m
+      [31m-[0m[0m fqdn                      = "poeluev-05-web-2.ru-central1.internal" [90m-> null[0m[0m
+      [31m-[0m[0m hardware_generation       = [
+          [31m-[0m[0m {
+              [31m-[0m[0m generation2_features = []
+              [31m-[0m[0m legacy_features      = [
+                  [31m-[0m[0m {
+                      [31m-[0m[0m pci_topology = "PCI_TOPOLOGY_V2"
+                    },
+                ]
+            },
+        ] [90m-> null[0m[0m
+      [31m-[0m[0m hostname                  = "poeluev-05-web-2" [90m-> null[0m[0m
+      [31m-[0m[0m id                        = "fv4gdgqqgq9vt9eejh59" [90m-> null[0m[0m
+      [31m-[0m[0m labels                    = {} [90m-> null[0m[0m
+      [31m-[0m[0m metadata                  = {
+          [31m-[0m[0m "user-data" = <<-EOT
+                #cloud-config
+                users:
+                  - name: student
+                    groups: sudo
+                    shell: /bin/bash
+                    sudo: ALL=(ALL) NOPASSWD:ALL
+                    lock_passwd: true
+                    ssh_authorized_keys:
+                      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKFsOC8tiiz2B4Wuy90hq6l8I1jPMKEifOTKznrckgms acer@LAPTOP-PS0484HJ
+            EOT
+        } [90m-> null[0m[0m
+      [31m-[0m[0m name                      = "poeluev-05-work-07-web-2" [90m-> null[0m[0m
+      [31m-[0m[0m network_acceleration_type = "standard" [90m-> null[0m[0m
+      [31m-[0m[0m platform_id               = "standard-v3" [90m-> null[0m[0m
+      [31m-[0m[0m status                    = "running" [90m-> null[0m[0m
+      [31m-[0m[0m zone                      = "ru-central1-d" [90m-> null[0m[0m
+        [90m# (5 unchanged attributes hidden)[0m[0m
+
+      [31m-[0m[0m boot_disk {
+          [31m-[0m[0m auto_delete = true [90m-> null[0m[0m
+          [31m-[0m[0m device_name = "fv444db410bvol2bu7qs" [90m-> null[0m[0m
+          [31m-[0m[0m disk_id     = "fv444db410bvol2bu7qs" [90m-> null[0m[0m
+          [31m-[0m[0m mode        = "READ_WRITE" [90m-> null[0m[0m
+
+          [31m-[0m[0m initialize_params {
+              [31m-[0m[0m block_size  = 4096 [90m-> null[0m[0m
+              [31m-[0m[0m image_id    = "fd8n5u4gl0a4o1fajdgv" [90m-> null[0m[0m
+                name        = [90mnull[0m[0m
+              [31m-[0m[0m size        = 10 [90m-> null[0m[0m
+              [31m-[0m[0m type        = "network-hdd" [90m-> null[0m[0m
+                [90m# (3 unchanged attributes hidden)[0m[0m
+            }
+        }
+
+      [31m-[0m[0m metadata_options {
+          [31m-[0m[0m aws_v1_http_endpoint = 1 [90m-> null[0m[0m
+          [31m-[0m[0m aws_v1_http_token    = 2 [90m-> null[0m[0m
+          [31m-[0m[0m aws_v2_http_endpoint = 1 [90m-> null[0m[0m
+          [31m-[0m[0m aws_v2_http_token    = 1 [90m-> null[0m[0m
+          [31m-[0m[0m gce_http_endpoint    = 1 [90m-> null[0m[0m
+          [31m-[0m[0m gce_http_token       = 1 [90m-> null[0m[0m
+        }
+
+      [31m-[0m[0m network_interface {
+          [31m-[0m[0m index              = 0 [90m-> null[0m[0m
+          [31m-[0m[0m ip_address         = "10.15.1.23" [90m-> null[0m[0m
+          [31m-[0m[0m ipv4               = true [90m-> null[0m[0m
+          [31m-[0m[0m ipv6               = false [90m-> null[0m[0m
+          [31m-[0m[0m mac_address        = "d0:0d:10:6c:35:a8" [90m-> null[0m[0m
+          [31m-[0m[0m nat                = true [90m-> null[0m[0m
+          [31m-[0m[0m nat_ip_address     = "153.51.172.225" [90m-> null[0m[0m
+          [31m-[0m[0m nat_ip_version     = "IPV4" [90m-> null[0m[0m
+          [31m-[0m[0m security_group_ids = [
+              [31m-[0m[0m "enpu3h7aahn7r9t5iqvr",
+            ] [90m-> null[0m[0m
+          [31m-[0m[0m subnet_id          = "fl8aee0ieic37gmgeg3t" [90m-> null[0m[0m
+            [90m# (1 unchanged attribute hidden)[0m[0m
+        }
+
+      [31m-[0m[0m placement_policy {
+          [31m-[0m[0m host_affinity_rules       = [] [90m-> null[0m[0m
+          [31m-[0m[0m placement_group_partition = 0 [90m-> null[0m[0m
+            [90m# (1 unchanged attribute hidden)[0m[0m
+        }
+
+      [31m-[0m[0m resources {
+          [31m-[0m[0m core_fraction = 20 [90m-> null[0m[0m
+          [31m-[0m[0m cores         = 2 [90m-> null[0m[0m
+          [31m-[0m[0m gpus          = 0 [90m-> null[0m[0m
+          [31m-[0m[0m memory        = 2 [90m-> null[0m[0m
+        }
+
+      [31m-[0m[0m scheduling_policy {
+          [31m-[0m[0m preemptible = true [90m-> null[0m[0m
+        }
+    }
+
+[1m  # yandex_vpc_security_group.web[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "yandex_vpc_security_group" "web" {
+      [31m-[0m[0m created_at  = "2026-11-20T18:53:29Z" [90m-> null[0m[0m
+      [31m-[0m[0m folder_id   = "b1g54hpv9n4ff14vml9e" [90m-> null[0m[0m
+      [31m-[0m[0m id          = "enpu3h7aahn7r9t5iqvr" [90m-> null[0m[0m
+      [31m-[0m[0m labels      = {} [90m-> null[0m[0m
+      [31m-[0m[0m name        = "poeluev-05-work-07-sg" [90m-> null[0m[0m
+      [31m-[0m[0m network_id  = "enpgavb3q84m3grjvmhi" [90m-> null[0m[0m
+      [31m-[0m[0m status      = "ACTIVE" [90m-> null[0m[0m
+        [90m# (1 unchanged attribute hidden)[0m[0m
+
+      [31m-[0m[0m egress {
+          [31m-[0m[0m from_port         = -1 [90m-> null[0m[0m
+          [31m-[0m[0m id                = "enplruvmjqivlmqgb259" [90m-> null[0m[0m
+          [31m-[0m[0m labels            = {} [90m-> null[0m[0m
+          [31m-[0m[0m port              = -1 [90m-> null[0m[0m
+          [31m-[0m[0m protocol          = "ANY" [90m-> null[0m[0m
+          [31m-[0m[0m to_port           = -1 [90m-> null[0m[0m
+          [31m-[0m[0m v4_cidr_blocks    = [
+              [31m-[0m[0m "0.0.0.0/0",
+            ] [90m-> null[0m[0m
+          [31m-[0m[0m v6_cidr_blocks    = [] [90m-> null[0m[0m
+            [90m# (3 unchanged attributes hidden)[0m[0m
+        }
+
+      [31m-[0m[0m ingress {
+          [31m-[0m[0m from_port         = -1 [90m-> null[0m[0m
+          [31m-[0m[0m id                = "enparsfor13281asgs48" [90m-> null[0m[0m
+          [31m-[0m[0m labels            = {} [90m-> null[0m[0m
+          [31m-[0m[0m port              = 8015 [90m-> null[0m[0m
+          [31m-[0m[0m protocol          = "TCP" [90m-> null[0m[0m
+          [31m-[0m[0m to_port           = -1 [90m-> null[0m[0m
+          [31m-[0m[0m v4_cidr_blocks    = [
+              [31m-[0m[0m "0.0.0.0/0",
+            ] [90m-> null[0m[0m
+          [31m-[0m[0m v6_cidr_blocks    = [] [90m-> null[0m[0m
+            [90m# (3 unchanged attributes hidden)[0m[0m
+        }
+      [31m-[0m[0m ingress {
+          [31m-[0m[0m from_port         = -1 [90m-> null[0m[0m
+          [31m-[0m[0m id                = "enpoi7qllnji4c5ena3s" [90m-> null[0m[0m
+          [31m-[0m[0m labels            = {} [90m-> null[0m[0m
+          [31m-[0m[0m port              = 22 [90m-> null[0m[0m
+          [31m-[0m[0m protocol          = "TCP" [90m-> null[0m[0m
+          [31m-[0m[0m to_port           = -1 [90m-> null[0m[0m
+          [31m-[0m[0m v4_cidr_blocks    = [
+              [31m-[0m[0m "0.0.0.0/0",
+            ] [90m-> null[0m[0m
+          [31m-[0m[0m v6_cidr_blocks    = [] [90m-> null[0m[0m
+            [90m# (3 unchanged attributes hidden)[0m[0m
+        }
+    }
+
+[1m  # yandex_vpc_subnet.subnet[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "yandex_vpc_subnet" "subnet" {
+      [31m-[0m[0m created_at     = "2026-11-20T18:53:28Z" [90m-> null[0m[0m
+      [31m-[0m[0m folder_id      = "b1g54hpv9n4ff14vml9e" [90m-> null[0m[0m
+      [31m-[0m[0m id             = "fl8aee0ieic37gmgeg3t" [90m-> null[0m[0m
+      [31m-[0m[0m labels         = {} [90m-> null[0m[0m
+      [31m-[0m[0m name           = "poeluev-05-work-07-subnet" [90m-> null[0m[0m
+      [31m-[0m[0m network_id     = "enpgavb3q84m3grjvmhi" [90m-> null[0m[0m
+      [31m-[0m[0m v4_cidr_blocks = [
+          [31m-[0m[0m "10.15.1.0/24",
+        ] [90m-> null[0m[0m
+      [31m-[0m[0m v6_cidr_blocks = [] [90m-> null[0m[0m
+      [31m-[0m[0m zone           = "ru-central1-d" [90m-> null[0m[0m
+        [90m# (2 unchanged attributes hidden)[0m[0m
+    }
+
+[1mPlan:[0m [0m0 to add, 0 to change, 4 to destroy.
+
+Changes to Outputs:
+  [31m-[0m[0m public_ips = {
+      [31m-[0m[0m web-1 = "153.51.173.136"
+      [31m-[0m[0m web-2 = "153.51.172.225"
+    } [90m-> null[0m[0m
+[33m╷[0m[0m
+[33m│[0m [0m[1m[33mWarning: [0m[0m[1mCannot connect to YC tool initialization service. Network connectivity to the service is required for provider version control.
+[33m│[0m [0m[0m
+[33m│[0m [0m
+[33m│[0m [0m[0m  with provider["registry.terraform.io/yandex-cloud/yandex"],
+[33m│[0m [0m  on versions.tf line 23, in provider "yandex":
+[33m│[0m [0m  23: provider "yandex" [4m{[0m}[0m
+[33m│[0m [0m
+[33m╵[0m[0m
+[90m
+─────────────────────────────────────────────────────────────────────────────[0m
+
+Saved the plan to: destroy.tfplan
+
+To perform exactly these actions, run the following command to apply:
+    terraform apply "destroy.tfplan"
