@@ -1,0 +1,8 @@
+
+playbook: site.yml
+
+  play #1 (web): Настроить веб-серверы	TAGS: []
+    tasks:
+      nginx : Сформировать страницу	TAGS: [content]
+      Получить страницу после настройки nginx	TAGS: [content]
+      Проверить маркеры страницы	TAGS: [content]

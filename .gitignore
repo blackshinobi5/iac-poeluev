@@ -20,3 +20,4 @@ work-02/cloud-init.yaml
 *.auto.tfvars
 *.tfplan
 sa-key.json
+/work-08/terraform.tfvars
