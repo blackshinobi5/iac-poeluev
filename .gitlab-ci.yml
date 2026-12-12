@@ -99,74 +99,46 @@ terraform-validate:
     - terraform -chdir=hw-02 init -backend=false
     - terraform -chdir=hw-02 validate
 
-.tf-env:
+# ---------- практическая работа 9: проверки и план ----------
+gitleaks:
+  stage: proverka
   image:
-    name: hashicorp/terraform:1.15.8
+    name: zricethezav/gitleaks:v8.30.1
     entrypoint: [""]
-  before_script:
-    - cd hw-03
+  variables:
+    GIT_DEPTH: 0          # без этого выкачивается один коммит
+  script:
+    - gitleaks detect --source . --no-banner --redact --verbose --log-opts="$CI_COMMIT_SHA"
+
+tflint:
+  stage: proverka
+  image:
+    name: ghcr.io/terraform-linters/tflint:v0.64.0
+    entrypoint: [""]
+  script:
+    - tflint --chdir=work-09
+
+checkov:
+  stage: proverka
+  image:
+    name: bridgecrew/checkov:3.3.9
+    entrypoint: [""]
+  script:
+    - checkov -d work-09 --framework terraform --compact
+
+tfsec:
+  stage: proverka
+  image:
+    name: aquasec/tfsec:v1.28.14
+    entrypoint: [""]
+  script:
+    - tfsec work-09
+
+plan:work-09:
+  extends: .terraform
+  stage: plan
+  needs: []               # план не ждёт сканеров
+  script:
     - export YC_SERVICE_ACCOUNT_KEY_FILE="$YC_KEY_LAB"
-    - |
-      cat > /tmp/terraformrc <<'EOT'
-      provider_installation {
-        network_mirror {
-          url     = "https://terraform-mirror.yandexcloud.net/"
-          include = ["registry.terraform.io/*/*"]
-        }
-        direct {
-          exclude = ["registry.terraform.io/*/*"]
-        }
-      }
-      EOT
-    - export TF_CLI_CONFIG_FILE=/tmp/terraformrc
-    - terraform init -input=false -reconfigure -backend-config="env/${ENV}.backend"
-
-plan:sandbox:
-  extends: .tf-env
-  stage: plan
-  variables:
-    ENV: sandbox
-  script:
-    - terraform plan -input=false -var-file="env/${ENV}.tfvars" -out=plan.tfplan
-    - terraform show -no-color plan.tfplan
-  artifacts:
-    paths:
-      - hw-03/plan.tfplan
-    expire_in: 1 day
-
-plan:lab:
-  extends: .tf-env
-  stage: plan
-  variables:
-    ENV: lab
-  script:
-    - terraform plan -input=false -var-file="env/${ENV}.tfvars" -out=plan.tfplan
-    - terraform show -no-color plan.tfplan
-  artifacts:
-    paths:
-      - hw-03/plan.tfplan
-    expire_in: 1 day
-
-apply:sandbox:
-  extends: .tf-env
-  stage: apply
-  variables:
-    ENV: sandbox
-  resource_group: poeluev-05-sandbox
-  when: manual
-  allow_failure: false
-  needs: ["plan:sandbox"]
-  script:
-    - terraform apply -input=false plan.tfplan
-
-apply:lab:
-  extends: .tf-env
-  stage: apply
-  variables:
-    ENV: lab
-  resource_group: poeluev-05-lab
-  when: manual
-  allow_failure: false
-  needs: ["plan:lab"]
-  script:
-    - terraform apply -input=false plan.tfplan
+    - terraform -chdir=work-09 init -input=false
+    - terraform -chdir=work-09 plan -input=false
