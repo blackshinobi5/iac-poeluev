@@ -1,0 +1,9 @@
+{
+  "prefix": "poeluev-05",
+  "word": "vmlab",
+  "port": 8015,
+  "nodes": {
+    "web-1": {"env": "sandbox", "revision": "2"},
+    "web-2": {"env": "lab", "revision": "1"}
+  }
+}

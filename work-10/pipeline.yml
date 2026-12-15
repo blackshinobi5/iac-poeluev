@@ -1,0 +1,133 @@
+# Подключается из корневого файла П9 через include:local.
+# Этапы корневого файла дополнены deploy, configure, smoke и cleanup.
+variables:
+  TF_VAR_ssh_port: "22"
+  P10_REPEAT:
+    value: "нет"
+    options: ["нет", "да"]
+    description: "При повторном выпуске П10 из того же коммита выбрать «да»."
+
+# Эти три задачи определены в П9. Для П10 ниже есть свои проверки.
+.p9-scans:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web" && $P10_REPEAT == "да"'
+      when: never
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH'
+      changes: [work-09/**/*, .gitlab-ci.yml]
+    - if: '$CI_PIPELINE_SOURCE != "push" && $CI_COMMIT_BRANCH'
+    - if: '$CI_COMMIT_TAG'
+
+tflint:
+  rules: !reference [.p9-scans, rules]
+
+checkov:
+  rules: !reference [.p9-scans, rules]
+
+tfsec:
+  rules: !reference [.p9-scans, rules]
+
+.p10-tf:
+  extends: .terraform
+  before_script:
+    - !reference [.terraform, before_script]
+    - export YC_SERVICE_ACCOUNT_KEY_FILE="$YC_KEY_LAB"
+    - cd work-10
+    - terraform init -input=false
+
+.p10-main:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+check10:
+  extends: .terraform
+  stage: proverka
+  script:
+    - terraform -chdir=work-10 fmt -check
+    - terraform -chdir=work-10 init -backend=false
+    - terraform -chdir=work-10 validate
+
+lint10:
+  extends: tflint
+  rules:
+    - if: '$CI_COMMIT_BRANCH || $CI_COMMIT_TAG'
+  script:
+    - tflint --chdir=work-10
+
+policy10:
+  extends: checkov
+  rules: !reference [lint10, rules]
+  script:
+    - checkov -d work-10 --framework terraform --compact
+
+security10:
+  extends: tfsec
+  rules: !reference [lint10, rules]
+  script:
+    - tfsec work-10
+
+plan10:
+  extends: .p10-tf
+  stage: plan
+  needs: [gitleaks, check10, lint10, policy10, security10]
+  script:
+    - terraform plan -input=false -out=plan.bin
+  artifacts:
+    access: developer
+    paths: [work-10/plan.bin]
+    expire_in: 2 hours
+
+apply10:
+  extends: [.p10-tf, .p10-main]
+  stage: deploy
+  needs: [plan10]
+  when: manual
+  allow_failure: false
+  resource_group: work-10
+  script:
+    - terraform apply -input=false plan.bin
+    - terraform output -json public_ips > addresses.json
+  artifacts:
+    paths: [work-10/addresses.json]
+    expire_in: 1 day
+
+configure10:
+  extends: .p10-main
+  stage: configure
+  image:
+    name: alpine/ansible:2.21.0
+    entrypoint: [""]
+  needs: [apply10]
+  variables:
+    ANSIBLE_SSH_COMMON_ARGS: "-o StrictHostKeyChecking=accept-new"
+  script:
+    - cd work-10
+    - python3 make_inventory.py groups.json < addresses.json > hosts.yml
+    - ansible-inventory -i hosts.yml --graph
+    - install -m 600 "$CI_SSH_KEY" /tmp/p10_key
+    - export ANSIBLE_PRIVATE_KEY_FILE=/tmp/p10_key ANSIBLE_REMOTE_USER=student
+    - export ANSIBLE_REMOTE_PORT="$TF_VAR_ssh_port"
+    - ansible web -i hosts.yml -m wait_for_connection -a 'timeout=180'
+    - ansible web -i hosts.yml -b -m command -a 'cloud-init status --wait'
+    - ansible-playbook -i hosts.yml site.yml
+
+smoke10:
+  extends: .p10-main
+  stage: smoke
+  image: python:3.12-alpine
+  needs: [configure10, apply10]
+  script:
+    - cd work-10
+    - python3 smoke.py addresses.json release.json
+
+destroy10:
+  extends: [.p10-tf, .p10-main]
+  stage: cleanup
+  needs: []
+  when: manual
+  allow_failure: true
+  resource_group: work-10
+  script:
+    - terraform destroy -input=false -auto-approve
+    - terraform state list > remaining.txt
+    - test ! -s remaining.txt
+    - echo 'Состояние Terraform пусто'
