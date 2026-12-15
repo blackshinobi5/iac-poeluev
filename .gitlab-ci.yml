@@ -7,6 +7,10 @@ stages:
   - stend
   - plan
   - apply
+  - deploy
+  - configure
+  - smoke
+  - cleanup
 
 shellcheck:
   stage: proverka
@@ -142,3 +146,6 @@ plan:work-09:
     - export YC_SERVICE_ACCOUNT_KEY_FILE="$YC_KEY_LAB"
     - terraform -chdir=work-09 init -input=false
     - terraform -chdir=work-09 plan -input=false
+
+include:
+  - local: /work-10/pipeline.yml

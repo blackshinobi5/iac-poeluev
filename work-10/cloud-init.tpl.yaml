@@ -1,0 +1,22 @@
+#cloud-config
+users:
+  - name: student
+    groups: sudo
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ${ssh_key}
+      - ${ci_key}
+write_files:
+  - path: /etc/ssh/sshd_config.d/50-p10-port.conf
+    content: |
+      Port ${ssh_port}
+  - path: /etc/systemd/system/ssh.socket.d/99-p10-port.conf
+    content: |
+      [Socket]
+      ListenStream=
+      ListenStream=${ssh_port}
+runcmd:
+  - [systemctl, daemon-reload]
+  - [systemctl, restart, ssh.socket]
