@@ -8,6 +8,7 @@ users:
     ssh_authorized_keys:
       - ${ssh_key}
       - ${ci_key}
+%{ if ssh_port != 22 }
 write_files:
   - path: /etc/ssh/sshd_config.d/50-p10-port.conf
     content: |
@@ -16,7 +17,8 @@ write_files:
     content: |
       [Socket]
       ListenStream=
-      ListenStream=${ssh_port}
+      ListenStream=0.0.0.0:${ssh_port}
 runcmd:
   - [systemctl, daemon-reload]
   - [systemctl, restart, ssh.socket]
+%{ endif }
