@@ -11,6 +11,8 @@ stages:
   - configure
   - smoke
   - cleanup
+  - backup
+  - restore-check
 
 shellcheck:
   stage: proverka
@@ -149,3 +151,4 @@ plan:work-09:
 
 include:
   - local: /work-10/pipeline.yml
+  - local: /hw-05/pipeline.yml

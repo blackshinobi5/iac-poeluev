@@ -1,0 +1,70 @@
+backup:
+  stage: backup
+  image: python:3.12-alpine
+  script:
+    - |
+      set -eu
+
+      REQUEST_ID="${CI_PIPELINE_ID}"
+      MARKER="poeluev-05-vmlab"
+      REQUEST_FILE="request-${REQUEST_ID}.txt"
+      ARCHIVE="backup-${CI_PIPELINE_ID}.tar.gz"
+
+      mkdir -p hw-05/data
+
+      printf 'request_id=%s\nmarker=%s\n' "$REQUEST_ID" "$MARKER" > "hw-05/data/$REQUEST_FILE"
+
+      printf 'REQUEST_ID=%s\nMARKER=%s\nREQUEST_FILE=%s\nEXPECTED_CONTENT=%s\n' \
+        "$REQUEST_ID" "$MARKER" "$REQUEST_FILE" \
+        "$(cat "hw-05/data/$REQUEST_FILE")" > hw-05/expected.txt
+
+      tar -czf "hw-05/$ARCHIVE" -C hw-05/data .
+
+      echo "Создан архив: $ARCHIVE"
+      echo "Номер заявки: $REQUEST_ID"
+      cat hw-05/expected.txt
+  artifacts:
+    name: "backup-${CI_PIPELINE_ID}"
+    paths:
+      - hw-05/backup-*.tar.gz
+      - hw-05/expected.txt
+    expire_in: 30 days
+
+restore-check:
+  stage: restore-check
+  image: python:3.12-alpine
+  needs:
+    - job: backup
+      artifacts: true
+  script:
+    - |
+      set -eu
+
+      . hw-05/expected.txt
+
+      RESTORE_DIR="restore-${CI_PIPELINE_ID}"
+      PORT=8015
+
+      mkdir -p "$RESTORE_DIR"
+      echo "Архив: backup-${CI_PIPELINE_ID}.tar.gz"
+
+      RESTORE_START="$(date "+%Y-%m-%dT%H:%M:%S%:z")"
+      echo "Начало восстановления: $RESTORE_START"
+
+      tar -xzf "hw-05/backup-${CI_PIPELINE_ID}.tar.gz" -C "$RESTORE_DIR"
+
+      python -m http.server "$PORT" --directory "$RESTORE_DIR" >/tmp/http.log 2>&1 &
+      SERVER_PID=$!
+      trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+
+      sleep 2
+
+      RESPONSE="$(python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:${PORT}/${REQUEST_FILE}').read().decode().strip())")"
+
+      echo "Ответ сервиса: $RESPONSE"
+      echo "Ожидалось: $EXPECTED_CONTENT"
+
+      test "$RESPONSE" = "$EXPECTED_CONTENT"
+
+      echo "Успешное чтение: $(date "+%Y-%m-%dT%H:%M:%S%:z")"
+      echo "Проверка восстановления пройдена"
